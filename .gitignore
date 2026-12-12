@@ -1,0 +1,16 @@
+# Byte-compiled / Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Sensitive database configuration (never commit credentials)
+config/db_config.json
+
+# Environment & IDE files
+.env
+.venv/
+venv/
+.vscode/
+.idea/
+*.log
+.DS_Store

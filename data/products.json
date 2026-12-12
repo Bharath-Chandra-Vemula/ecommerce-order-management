@@ -1,0 +1,37 @@
+[
+    {
+        "product_id": "P101",
+        "product_name": "Wireless Mouse",
+        "category": "Electronics",
+        "price": 799.0,
+        "stock_quantity": 25
+    },
+    {
+        "product_id": "P102",
+        "product_name": "Mechanical Keyboard",
+        "category": "Electronics",
+        "price": 2499.0,
+        "stock_quantity": 4
+    },
+    {
+        "product_id": "P103",
+        "product_name": "USB-C Hub 7-in-1",
+        "category": "Accessories",
+        "price": 1499.0,
+        "stock_quantity": 12
+    },
+    {
+        "product_id": "P104",
+        "product_name": "Ergonomic Laptop Stand",
+        "category": "Accessories",
+        "price": 1199.0,
+        "stock_quantity": 3
+    },
+    {
+        "product_id": "P105",
+        "product_name": "Noise Cancelling Headphones",
+        "category": "Audio",
+        "price": 4999.0,
+        "stock_quantity": 8
+    }
+]

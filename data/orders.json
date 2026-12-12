@@ -1,0 +1,59 @@
+[
+    {
+        "order_id": "O101",
+        "customer_id": "C101",
+        "products": [
+            {
+                "product_id": "P101",
+                "product_name": "Wireless Mouse",
+                "unit_price": 799.0
+            },
+            {
+                "product_id": "P103",
+                "product_name": "USB-C Hub 7-in-1",
+                "unit_price": 1499.0
+            }
+        ],
+        "quantities": {
+            "P101": 2,
+            "P103": 1
+        },
+        "total_amount": 3097.0,
+        "order_date": "2026-12-08 11:30:00",
+        "status": "Confirmed"
+    },
+    {
+        "order_id": "O102",
+        "customer_id": "C102",
+        "products": [
+            {
+                "product_id": "P102",
+                "product_name": "Mechanical Keyboard",
+                "unit_price": 2499.0
+            }
+        ],
+        "quantities": {
+            "P102": 1
+        },
+        "total_amount": 2499.0,
+        "order_date": "2026-12-09 15:45:00",
+        "status": "Pending"
+    },
+    {
+        "order_id": "O103",
+        "customer_id": "C103",
+        "products": [
+            {
+                "product_id": "P105",
+                "product_name": "Noise Cancelling Headphones",
+                "unit_price": 4999.0
+            }
+        ],
+        "quantities": {
+            "P105": 1
+        },
+        "total_amount": 4999.0,
+        "order_date": "2026-12-09 18:10:00",
+        "status": "Cancelled"
+    }
+]
