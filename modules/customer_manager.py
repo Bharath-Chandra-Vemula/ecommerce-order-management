@@ -6,21 +6,17 @@ from modules.validators import validate_email, validate_id, validate_non_empty
 
 
 class CustomerManager:
-    """Manages customer records and synchronization with MySQL and JSON."""
+    """Manages customer records and JSON persistence."""
 
-    def __init__(self, file_handler, db_handler=None):
+    def __init__(self, file_handler):
         self.__file_handler = file_handler
-        self.__db_handler = db_handler
         self.__customers = {}
         self.load_customers()
 
     def load_customers(self):
-        """Load customers from MySQL if connected, otherwise from JSON storage."""
+        """Load customers from JSON storage."""
         self.__customers = {}
-        if self.__db_handler is not None and self.__db_handler.is_connected():
-            rows = self.__db_handler.fetch_all_customers()
-        else:
-            rows = self.__file_handler.load_customers()
+        rows = self.__file_handler.load_customers()
 
         for row in rows:
             customer = Customer.from_dict(row)
@@ -57,9 +53,6 @@ class CustomerManager:
 
         self.__ensure_unique_email(email)
         customer = Customer(clean_id, name, email, mobile, address)
-
-        if self.__db_handler is not None and self.__db_handler.is_connected():
-            self.__db_handler.insert_customer(customer.to_dict())
 
         self.__customers[clean_id] = customer
         self.sync_to_json()
@@ -102,8 +95,6 @@ class CustomerManager:
         )
 
         try:
-            if self.__db_handler is not None and self.__db_handler.is_connected():
-                self.__db_handler.update_customer(customer.to_dict())
             self.sync_to_json()
         except Exception:
             customer.update_details(

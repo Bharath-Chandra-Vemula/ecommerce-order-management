@@ -2,7 +2,6 @@
 
 import sys
 from modules.customer_manager import CustomerManager
-from modules.db_handler import DBHandler
 from modules.exceptions import EcommerceError
 from modules.file_handler import FileHandler
 from modules.order_manager import OrderManager
@@ -10,15 +9,14 @@ from modules.product_manager import ProductManager
 from modules.report_manager import ReportManager
 
 
-def print_banner(db_handler):
-    """Display application header and active storage mode."""
-    mode = "MySQL + JSON Sync" if db_handler.is_connected() else "JSON Fallback Mode"
+def print_banner(file_handler):
+    """Display application header and active JSON storage directory."""
     print("\n" + "=" * 78)
     print("             E-COMMERCE PRODUCT & ORDER MANAGEMENT SYSTEM")
     print("  Author: Bharath Chandra Rao Vemula | ID: CGH4539 | Batch: PFS-69")
     print("=" * 78)
-    print(f"Storage Mode : {mode}")
-    print(f"Status       : {db_handler.get_status_message()}")
+    print(f"Storage Mode : JSON File Persistence")
+    print(f"Data Folder  : {file_handler.get_data_dir()}")
     print("=" * 78)
 
 
@@ -454,40 +452,16 @@ def handle_reports_menu(report_manager):
             print(f"\n[ERROR] Unexpected error: {exc}")
 
 
-def initialize_system(data_dir=None, config_path=None):
-    """Initialize storage handlers, seed MySQL if empty, and build managers."""
+def initialize_system(data_dir=None):
+    """Initialize JSON storage handler and build domain managers."""
     file_handler = FileHandler(data_dir=data_dir)
-    db_handler = DBHandler(config_path=config_path)
-
-    if db_handler.is_connected():
-        try:
-            seeded = db_handler.sync_seed_to_mysql(
-                file_handler.load_products(),
-                file_handler.load_customers(),
-                file_handler.load_orders(),
-            )
-            if seeded:
-                print("[INFO] Seeded empty MySQL database from data/*.json files.")
-        except EcommerceError as exc:
-            print(f"[WARNING] Initial MySQL seed skipped: {exc}")
-
-    product_manager = ProductManager(file_handler, db_handler)
-    customer_manager = CustomerManager(file_handler, db_handler)
-    order_manager = OrderManager(
-        file_handler, product_manager, customer_manager, db_handler
-    )
-    report_manager = ReportManager(
-        product_manager, customer_manager, order_manager, db_handler
-    )
-
-    if db_handler.is_connected():
-        product_manager.sync_to_json()
-        customer_manager.sync_to_json()
-        order_manager.sync_to_json()
+    product_manager = ProductManager(file_handler)
+    customer_manager = CustomerManager(file_handler)
+    order_manager = OrderManager(file_handler, product_manager, customer_manager)
+    report_manager = ReportManager(product_manager, customer_manager, order_manager)
 
     return (
         file_handler,
-        db_handler,
         product_manager,
         customer_manager,
         order_manager,
@@ -499,8 +473,7 @@ def main():
     """Run the main interactive console loop."""
     try:
         (
-            _file_handler,
-            db_handler,
+            file_handler,
             product_manager,
             customer_manager,
             order_manager,
@@ -510,7 +483,7 @@ def main():
         print(f"[FATAL] Failed to initialize application: {exc}")
         return
 
-    print_banner(db_handler)
+    print_banner(file_handler)
 
     while True:
         print("\n=== MAIN MENU ===")
@@ -518,11 +491,10 @@ def main():
         print("2. Customer Management")
         print("3. Order Management")
         print("4. Reports")
-        print("5. Storage & MySQL Connection Status")
         print("0. Exit")
 
         try:
-            choice = input("Select an option (0-5): ").strip().lstrip("\ufeff")
+            choice = input("Select an option (0-4): ").strip().lstrip("\ufeff")
             if choice == "1":
                 handle_product_menu(product_manager, order_manager)
             elif choice == "2":
@@ -531,13 +503,11 @@ def main():
                 handle_order_menu(order_manager)
             elif choice == "4":
                 handle_reports_menu(report_manager)
-            elif choice == "5":
-                print_banner(db_handler)
             elif choice.lower() in ("0", "0.exit", "exit"):
                 print("\nThank you for using the E-Commerce Product & Order Management System.")
                 sys.exit(0)
             else:
-                print("\n[ERROR] Invalid selection. Please enter 0-5.")
+                print("\n[ERROR] Invalid selection. Please enter 0-4.")
         except (KeyboardInterrupt, EOFError):
             print("\n\nExiting application safely. Goodbye!")
             break

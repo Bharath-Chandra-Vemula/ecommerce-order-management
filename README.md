@@ -3,7 +3,7 @@
 **Author:** Bharath Chandra Rao Vemula  
 **Student ID:** CGH4539  
 **Batch:** PFS-69  
-**Project Type:** Solo Console Application (Python + MySQL + JSON Dual Storage)
+**Project Type:** Solo Console Application (Core Python + JSON Persistence)
 
 ---
 
@@ -11,9 +11,7 @@
 
 A menu-driven console application for managing an e-commerce store's product catalog, customer directory, order lifecycle, stock validation, and business reports.
 
-The application uses a **Dual Storage Architecture**:
-- **MySQL (`ecommerce_db`)** as the primary relational database (`products`, `customers`, `orders`, `order_items`) via `mysql-connector-python`.
-- **JSON Persistence (`data/products.json`, `data/customers.json`, `data/orders.json`)** synchronized automatically on every write operation, and acting as an automatic fallback whenever MySQL is not configured or unavailable.
+All records are persisted in JSON files inside `data/` (`data/products.json`, `data/customers.json`, and `data/orders.json`) using only the Python Standard Library.
 
 ---
 
@@ -25,15 +23,10 @@ ecommerce-order-management/
 ├── .gitignore
 ├── requirements.txt
 ├── main.py
-├── config/
-│   └── db_config.example.json
-├── database/
-│   └── schema.sql
 ├── modules/
 │   ├── __init__.py
 │   ├── exceptions.py
 │   ├── validators.py
-│   ├── db_handler.py
 │   ├── file_handler.py
 │   ├── models.py
 │   ├── product_manager.py
@@ -85,39 +78,13 @@ ecommerce-order-management/
 
 ---
 
-## 4. Setup & Running Instructions
+## 4. Running the Application
 
-### Option A: Run Immediately (JSON Fallback Mode)
-No external setup is required if MySQL is not configured:
+No external libraries or database servers are required. From inside `ecommerce-order-management/`:
 
 ```bash
 python main.py
 ```
-
-### Option B: Run with MySQL (`ecommerce_db`)
-1. Install the MySQL driver:
-   ```bash
-   pip install -r requirements.txt
-   ```
-2. Create the database and tables using `database/schema.sql` in MySQL:
-   ```sql
-   SOURCE database/schema.sql;
-   ```
-3. Copy `config/db_config.example.json` to `config/db_config.json` and update it with your local MySQL credentials (never commit `config/db_config.json` to GitHub):
-   ```json
-   {
-       "host": "localhost",
-       "port": 3306,
-       "user": "root",
-       "password": "your_mysql_password",
-       "database": "ecommerce_db"
-   }
-   ```
-4. Launch the application:
-   ```bash
-   python main.py
-   ```
-   If the MySQL tables are empty on first launch, the application automatically seeds them from `data/*.json` and keeps JSON files synced on every write.
 
 ---
 
@@ -131,7 +98,6 @@ python tests/test_system.py
 
 ---
 
-## 6. Security & Data Rules
-- Database credentials are loaded from `config/db_config.json`, which is excluded in `.gitignore`.
-- Passwords are never hardcoded in source code.
-- Input validation and custom exception handling (`EcommerceError` hierarchy) prevent crashes on invalid input or unavailable database connections.
+## 6. Validation & Error Handling
+- Regular-expression validation (`re`) for IDs, emails, and 10-digit Indian mobile numbers.
+- Custom exception hierarchy (`EcommerceError`) and `try`/`except` handling prevent crashes on invalid input or missing records.

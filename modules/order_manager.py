@@ -14,21 +14,17 @@ from modules.validators import validate_id, validate_positive_int
 class OrderManager:
     """Manages orders, line items, stock deductions, and stock restorations."""
 
-    def __init__(self, file_handler, product_manager, customer_manager, db_handler=None):
+    def __init__(self, file_handler, product_manager, customer_manager):
         self.__file_handler = file_handler
         self.__product_manager = product_manager
         self.__customer_manager = customer_manager
-        self.__db_handler = db_handler
         self.__orders = {}
         self.load_orders()
 
     def load_orders(self):
-        """Load orders from MySQL if connected, otherwise from JSON storage."""
+        """Load orders from JSON storage."""
         self.__orders = {}
-        if self.__db_handler is not None and self.__db_handler.is_connected():
-            rows = self.__db_handler.fetch_all_orders()
-        else:
-            rows = self.__file_handler.load_orders()
+        rows = self.__file_handler.load_orders()
 
         for row in rows:
             order = Order.from_dict(row)
@@ -79,9 +75,6 @@ class OrderManager:
             status="Pending",
         )
 
-        if self.__db_handler is not None and self.__db_handler.is_connected():
-            self.__db_handler.save_order(order.to_dict())
-
         self.__orders[clean_order_id] = order
         self.sync_to_json()
         return order
@@ -112,8 +105,6 @@ class OrderManager:
             quantity=qty,
         )
 
-        if self.__db_handler is not None and self.__db_handler.is_connected():
-            self.__db_handler.save_order(order.to_dict())
         self.sync_to_json()
         return order
 
@@ -139,8 +130,6 @@ class OrderManager:
             )
 
         order.set_item_quantity(clean_pid, qty)
-        if self.__db_handler is not None and self.__db_handler.is_connected():
-            self.__db_handler.save_order(order.to_dict())
         self.sync_to_json()
         return order
 
@@ -156,8 +145,6 @@ class OrderManager:
             )
 
         order.remove_item(clean_pid)
-        if self.__db_handler is not None and self.__db_handler.is_connected():
-            self.__db_handler.save_order(order.to_dict())
         self.sync_to_json()
         return order
 
@@ -210,18 +197,12 @@ class OrderManager:
                 )
             verified_products.append((product, qty))
 
-        stock_updates = {}
         for product, qty in verified_products:
             product.adjust_stock(-qty)
-            stock_updates[product.get_product_id()] = product.get_stock_quantity()
 
         order.set_status("Confirmed")
 
         try:
-            if self.__db_handler is not None and self.__db_handler.is_connected():
-                self.__db_handler.update_order_status_and_stock(
-                    order.to_dict(), stock_updates
-                )
             self.__product_manager.sync_to_json()
             self.sync_to_json()
         except Exception:
@@ -243,22 +224,16 @@ class OrderManager:
             )
 
         restored_products = []
-        stock_updates = {}
 
         if current_status == "Confirmed":
             for pid, qty in order.get_quantities().items():
                 product = self.__product_manager.get_product(pid)
                 product.adjust_stock(qty)
                 restored_products.append((product, qty))
-                stock_updates[pid] = product.get_stock_quantity()
 
         order.set_status("Cancelled")
 
         try:
-            if self.__db_handler is not None and self.__db_handler.is_connected():
-                self.__db_handler.update_order_status_and_stock(
-                    order.to_dict(), stock_updates
-                )
             if restored_products:
                 self.__product_manager.sync_to_json()
             self.sync_to_json()

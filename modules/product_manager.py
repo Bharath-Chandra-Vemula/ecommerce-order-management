@@ -6,21 +6,17 @@ from modules.validators import validate_id, validate_non_empty
 
 
 class ProductManager:
-    """Manages product CRUD operations, stock updates, and persistence sync."""
+    """Manages product CRUD operations, stock updates, and JSON persistence."""
 
-    def __init__(self, file_handler, db_handler=None):
+    def __init__(self, file_handler):
         self.__file_handler = file_handler
-        self.__db_handler = db_handler
         self.__products = {}
         self.load_products()
 
     def load_products(self):
-        """Load products from MySQL if connected, otherwise from JSON storage."""
+        """Load products from JSON storage."""
         self.__products = {}
-        if self.__db_handler is not None and self.__db_handler.is_connected():
-            rows = self.__db_handler.fetch_all_products()
-        else:
-            rows = self.__file_handler.load_products()
+        rows = self.__file_handler.load_products()
 
         for row in rows:
             product = Product.from_dict(row)
@@ -45,9 +41,6 @@ class ProductManager:
             )
 
         product = Product(clean_id, product_name, category, price, stock_quantity)
-        if self.__db_handler is not None and self.__db_handler.is_connected():
-            self.__db_handler.insert_product(product.to_dict())
-
         self.__products[clean_id] = product
         self.sync_to_json()
         return product
@@ -91,8 +84,6 @@ class ProductManager:
         )
 
         try:
-            if self.__db_handler is not None and self.__db_handler.is_connected():
-                self.__db_handler.update_product(product.to_dict())
             self.sync_to_json()
         except Exception:
             product.update_details(
@@ -117,9 +108,6 @@ class ProductManager:
                         f"Cannot remove product '{clean_id}' because it is referenced "
                         f"in order '{order.get_order_id()}'."
                     )
-
-        if self.__db_handler is not None and self.__db_handler.is_connected():
-            self.__db_handler.delete_product(clean_id)
 
         del self.__products[clean_id]
         self.sync_to_json()

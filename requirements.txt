@@ -1,1 +1,1 @@
-mysql-connector-python
+# No external third-party packages required (Python Standard Library only).

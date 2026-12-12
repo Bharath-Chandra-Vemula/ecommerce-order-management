@@ -90,10 +90,10 @@ def test_oop_models():
 def test_managers_and_business_rules(test_dir):
     """Verify product, customer, order, stock rules, and reporting."""
     fh = FileHandler(data_dir=test_dir)
-    pm = ProductManager(fh, db_handler=None)
-    cm = CustomerManager(fh, db_handler=None)
-    om = OrderManager(fh, pm, cm, db_handler=None)
-    rm = ReportManager(pm, cm, om, db_handler=None)
+    pm = ProductManager(fh)
+    cm = CustomerManager(fh)
+    om = OrderManager(fh, pm, cm)
+    rm = ReportManager(pm, cm, om)
 
     # 1. Product rules
     pm.add_product("P101", "Wireless Mouse", "Electronics", 800.0, 10)
@@ -228,9 +228,9 @@ def test_managers_and_business_rules(test_dir):
     assert summary == {"Pending": 1, "Confirmed": 1, "Cancelled": 2}
 
     # 9. Reload persistence check from JSON
-    pm_reloaded = ProductManager(fh, db_handler=None)
-    cm_reloaded = CustomerManager(fh, db_handler=None)
-    om_reloaded = OrderManager(fh, pm_reloaded, cm_reloaded, db_handler=None)
+    pm_reloaded = ProductManager(fh)
+    cm_reloaded = CustomerManager(fh)
+    om_reloaded = OrderManager(fh, pm_reloaded, cm_reloaded)
     assert pm_reloaded.get_product("P101").get_stock_quantity() == 8
     assert om_reloaded.get_order("O101").get_status() == "Confirmed"
     assert om_reloaded.get_order("O103").get_status() == "Cancelled"

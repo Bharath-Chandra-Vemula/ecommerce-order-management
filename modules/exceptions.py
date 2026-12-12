@@ -52,10 +52,3 @@ class OrderStateError(EcommerceError):
 
     def __init__(self, message="Operation not allowed for the current order status."):
         super().__init__(message)
-
-
-class DatabaseError(EcommerceError):
-    """Raised when a MySQL database operation fails."""
-
-    def __init__(self, message="A database error occurred."):
-        super().__init__(message)
