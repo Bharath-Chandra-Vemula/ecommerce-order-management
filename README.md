@@ -37,10 +37,8 @@ ecommerce-order-management/
 │   ├── products.json
 │   ├── customers.json
 │   └── orders.json
-├── tests/
-│   └── test_system.py
-└── screenshots/
-    └── .gitkeep
+└── tests/
+    └── test_system.py
 ```
 
 ---
