@@ -21,7 +21,6 @@ All records are persisted in JSON files inside `data/` (`data/products.json`, `d
 ecommerce-order-management/
 ├── README.md
 ├── .gitignore
-├── requirements.txt
 ├── main.py
 ├── modules/
 │   ├── __init__.py
