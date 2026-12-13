@@ -130,6 +130,7 @@ def handle_product_menu(product_manager, order_manager):
         print("0. Back to Main Menu")
 
         choice = input("Enter choice: ").strip().lstrip("\ufeff")
+        valid_choice = True
         try:
             if choice == "1":
                 pid = input("Product ID (e.g., P106): ")
@@ -190,11 +191,15 @@ def handle_product_menu(product_manager, order_manager):
             elif choice == "0":
                 break
             else:
+                valid_choice = False
                 print("\n[ERROR] Invalid menu choice. Please select 0-6.")
         except EcommerceError as exc:
             print(f"\n[ERROR] {exc}")
         except Exception as exc:
             print(f"\n[ERROR] Unexpected error: {exc}")
+        else:
+            if valid_choice:
+                break
 
 
 def handle_customer_menu(customer_manager):
@@ -208,6 +213,7 @@ def handle_customer_menu(customer_manager):
         print("0. Back to Main Menu")
 
         choice = input("Enter choice: ").strip().lstrip("\ufeff")
+        valid_choice = True
         try:
             if choice == "1":
                 cid = input("Customer ID (e.g., C104): ")
@@ -248,11 +254,15 @@ def handle_customer_menu(customer_manager):
             elif choice == "0":
                 break
             else:
+                valid_choice = False
                 print("\n[ERROR] Invalid menu choice. Please select 0-4.")
         except EcommerceError as exc:
             print(f"\n[ERROR] {exc}")
         except Exception as exc:
             print(f"\n[ERROR] Unexpected error: {exc}")
+        else:
+            if valid_choice:
+                break
 
 
 def handle_order_menu(order_manager):
@@ -270,6 +280,7 @@ def handle_order_menu(order_manager):
         print("0. Back to Main Menu")
 
         choice = input("Enter choice: ").strip().lstrip("\ufeff")
+        valid_choice = True
         try:
             if choice == "1":
                 oid = input("Order ID (e.g., O104): ")
@@ -329,11 +340,15 @@ def handle_order_menu(order_manager):
             elif choice == "0":
                 break
             else:
+                valid_choice = False
                 print("\n[ERROR] Invalid menu choice. Please select 0-8.")
         except EcommerceError as exc:
             print(f"\n[ERROR] {exc}")
         except Exception as exc:
             print(f"\n[ERROR] Unexpected error: {exc}")
+        else:
+            if valid_choice:
+                break
 
 
 def handle_reports_menu(report_manager):
@@ -349,6 +364,7 @@ def handle_reports_menu(report_manager):
         print("0. Back to Main Menu")
 
         choice = input("Enter choice: ").strip().lstrip("\ufeff")
+        valid_choice = True
         try:
             if choice == "1":
                 report = report_manager.get_inventory_report()
@@ -445,11 +461,15 @@ def handle_reports_menu(report_manager):
             elif choice == "0":
                 break
             else:
+                valid_choice = False
                 print("\n[ERROR] Invalid menu choice. Please select 0-6.")
         except EcommerceError as exc:
             print(f"\n[ERROR] {exc}")
         except Exception as exc:
             print(f"\n[ERROR] Unexpected error: {exc}")
+        else:
+            if valid_choice:
+                break
 
 
 def initialize_system(data_dir=None):
